@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordloop — chain words by their last letter</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">WORD<span>LOOP</span></div>
+    <div class="meters">
+      <div class="meter"><label>SCORE</label><strong id="score">0</strong></div>
+      <div class="meter"><label>COMBO</label><strong id="combo">x1.0</strong></div>
+      <div class="meter"><label>BEST</label><strong id="best">0</strong></div>
+      <div class="meter wide"><label>TIME</label><strong id="clock">90</strong></div>
+    </div>
+  </header>
+  <div class="timerbar"><div id="timerfill"></div></div>
+
+  <main id="board">
+    <section class="chain-panel">
+      <h2>Your chain <span id="chaincount">0 words</span></h2>
+      <div id="chain" class="chain"></div>
+      <p id="chainhint" class="muted">Type a word to start the chain. Any word in the dictionary counts.</p>
+    </section>
+
+    <section class="play-panel">
+      <div class="required">
+        <span class="req-label">Next word starts with</span>
+        <span id="reqletter" class="req-letter">?</span>
+        <span id="bonus" class="bonus">Bonus letter: —</span>
+      </div>
+      <form id="wordform" autocomplete="off">
+        <input id="wordinput" type="text" placeholder="type a word, press Enter" maxlength="12"
+               aria-label="Your word" spellcheck="false">
+        <button id="submitword" type="submit">CHAIN IT &#9654;</button>
+      </form>
+      <div class="actions">
+        <button id="hintbtn" type="button">HINT &minus;15</button>
+        <button id="swapbtn" type="button">SWAP LETTER &times;1</button>
+        <button id="newbtn" type="button">NEW GAME</button>
+      </div>
+      <p id="feedback" class="feedback" role="status">Chain words by their last letter. Quick answers grow your combo.</p>
+      <p id="lastscore" class="lastscore"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Wordloop — chain words by their last letter. A word&rsquo;s ending is the next word&rsquo;s beginning.</p>
+    <p class="muted small">Dictionary built in. Words must be 3+ letters, unused in this chain.</p>
+  </footer>
+
+  <div id="overlay" class="overlay">
+    <div class="card" id="titlecard">
+      <h1>WORD<span>LOOP</span></h1>
+      <p class="tagline">The word game where every word you play decides the next one.</p>
+      <h3>How to play</h3>
+      <ol>
+        <li>Type any word to open the chain.</li>
+        <li>Every next word must start with the <b>last letter</b> of the word before it.</li>
+        <li>You have <b>90 seconds</b>. Answer within 8 seconds to grow your <b>combo</b> — it multiplies every score.</li>
+        <li>Words holding the <b>bonus letter</b> score double. Longer words score more.</li>
+      </ol>
+      <h3>The twist</h3>
+      <p>Your chain is a loop: the last letter is both the end of one word and the start of the next.
+         A long word buys you an easy letter; a short word can trap you. Spend your one
+         <b>SWAP</b> wisely when the loop corners you.</p>
+      <h3>Controls</h3>
+      <p>Keyboard: type the word, <b>Enter</b> to chain it. Mouse: the buttons below the board do the same.</p>
+      <button id="startbtn" type="button">START THE LOOP &#9654;</button>
+      <p class="muted small">No install, no network, no account. Your best score stays in this browser.</p>
+    </div>
+    <div class="card hidden" id="overcard">
+      <h1>TIME&rsquo;S UP</h1>
+      <p class="tagline" id="overline">The loop is closed.</p>
+      <div class="finalstats">
+        <div><label>FINAL SCORE</label><strong id="finalscore">0</strong></div>
+        <div><label>WORDS CHAINED</label><strong id="finalwords">0</strong></div>
+        <div><label>LONGEST WORD</label><strong id="finallongest">—</strong></div>
+        <div><label>BEST COMBO</label><strong id="finalcombo">x1.0</strong></div>
+      </div>
+      <p id="verdict" class="verdict"></p>
+      <button id="againbtn" type="button">PLAY AGAIN &#9654;</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
