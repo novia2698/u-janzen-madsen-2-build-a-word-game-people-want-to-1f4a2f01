@@ -79,9 +79,9 @@ html, body {
 }
 #wordform { display: flex; gap: 10px; }
 #wordinput {
-  flex: 1; font-size: 22px; padding: 12px 14px; border-radius: 10px;
+  flex: 1; min-width: 0; font-size: 19px; padding: 12px 14px; border-radius: 10px;
   border: 2px solid var(--line); background: #120e1e; color: var(--ink); outline: none;
-  text-transform: uppercase; letter-spacing: 2px;
+  text-transform: uppercase; letter-spacing: 1px;
 }
 #wordinput:focus { border-color: var(--teal); }
 button {
@@ -108,16 +108,16 @@ button:disabled { opacity: 0.45; cursor: default; filter: none; }
 .overlay.hidden { display: none; }
 .card {
   background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
-  max-width: 620px; width: 100%; padding: 26px 30px; max-height: 92vh; overflow: auto;
+  max-width: 620px; width: 100%; padding: 18px 30px 20px; max-height: 92vh; overflow: auto;
 }
 .card.hidden { display: none; }
-.card h1 { margin: 0; font-size: 46px; letter-spacing: 3px; }
+.card h1 { margin: 0; font-size: 38px; letter-spacing: 3px; }
 .card h1 span { color: var(--amber); }
-.tagline { font-size: 17px; color: var(--muted); margin: 6px 0 14px; }
-.card h3 { margin: 16px 0 6px; color: var(--amber); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; }
-.card ol { margin: 6px 0; padding-left: 22px; line-height: 1.65; }
-.card p { line-height: 1.6; }
-.card button { display: block; margin: 20px auto 4px; font-size: 18px; padding: 14px 28px; }
+.tagline { font-size: 17px; color: var(--muted); margin: 4px 0 10px; }
+.card h3 { margin: 10px 0 4px; color: var(--amber); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; }
+.card ol { margin: 4px 0; padding-left: 22px; line-height: 1.5; }
+.card p { line-height: 1.5; }
+.card button { display: block; margin: 12px auto 2px; font-size: 18px; padding: 12px 26px; }
 .finalstats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
 .finalstats div { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; text-align: center; }
 .finalstats label { display: block; font-size: 10px; letter-spacing: 2px; color: var(--muted); }
@@ -131,3 +131,34 @@ button:disabled { opacity: 0.45; cursor: default; filter: none; }
   .meters { flex-wrap: wrap; justify-content: flex-end; }
   .card h1 { font-size: 34px; }
 }
+
+/* Round 2: the title card shows the loop instead of only describing it. */
+.demo {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 5px;
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 12px;
+  padding: 8px 10px; margin: 8px 0 2px;
+}
+.demo .word {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 5px 8px; font-weight: 700; font-size: 14px; letter-spacing: 1px; white-space: nowrap;
+}
+.demo .word b { color: var(--amber); }
+.demo .arrow { color: var(--teal); font-weight: 400; }
+.demo-caption { margin: 4px 2px 0; font-size: 13px; color: var(--muted); font-style: italic; }
+
+/* A LOOP word (starts and ends on the same letter) is gold, with its tag. */
+.chain .word.loop, .demo .word.loop {
+  border-color: var(--amber); background: #3a2f10; box-shadow: 0 0 0 1px var(--amber);
+}
+.chain .word.loop i, .demo .word.loop i {
+  font-style: normal; font-size: 10px; letter-spacing: 1px; color: #241a05;
+  background: var(--amber); border-radius: 4px; padding: 1px 5px; margin-left: 6px;
+  vertical-align: 2px;
+}
+.chain .word.latest.loop { box-shadow: 0 0 0 1px var(--amber), 0 0 14px rgba(242, 201, 76, 0.45); }
+
+/* How many dictionary words can follow the required letter. */
+.avail { margin: 0; font-size: 13px; color: var(--teal); min-height: 18px; font-weight: 700; }
+
+/* Six final stats now fit three across. */
+.finalstats { grid-template-columns: 1fr 1fr 1fr; }

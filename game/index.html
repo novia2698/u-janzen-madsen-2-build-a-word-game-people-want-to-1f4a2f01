@@ -13,6 +13,7 @@
     <div class="meters">
       <div class="meter"><label>SCORE</label><strong id="score">0</strong></div>
       <div class="meter"><label>COMBO</label><strong id="combo">x1.0</strong></div>
+      <div class="meter"><label>CHAIN</label><strong id="streak">0 chain</strong></div>
       <div class="meter"><label>BEST</label><strong id="best">0</strong></div>
       <div class="meter wide"><label>TIME</label><strong id="clock">90</strong></div>
     </div>
@@ -32,6 +33,7 @@
         <span id="reqletter" class="req-letter">?</span>
         <span id="bonus" class="bonus">Bonus letter: —</span>
       </div>
+      <p id="avail" class="avail"></p>
       <form id="wordform" autocomplete="off">
         <input id="wordinput" type="text" placeholder="type a word, press Enter" maxlength="12"
                aria-label="Your word" spellcheck="false">
@@ -49,22 +51,27 @@
 
   <footer class="foot">
     <p>Wordloop — chain words by their last letter. A word&rsquo;s ending is the next word&rsquo;s beginning.</p>
-    <p class="muted small">Dictionary built in. Words must be 3+ letters, unused in this chain.</p>
+    <p class="muted small">2,200+ words in the dictionary. Rare letters pay more. A word that starts and ends on the same letter closes a LOOP: +50 points, +5 seconds.</p>
   </footer>
 
   <div id="overlay" class="overlay">
     <div class="card" id="titlecard">
       <h1>WORD<span>LOOP</span></h1>
       <p class="tagline">The word game where every word you play decides the next one.</p>
+      <div class="demo" aria-hidden="true">
+        <span class="word">PLANET<b>T</b></span><span class="arrow">&rarr;</span><span class="word">TIGER<b>R</b></span><span class="arrow">&rarr;</span><span class="word">ROSE<b>E</b></span><span class="arrow">&rarr;</span><span class="word">EAGLE<b>E</b></span><span class="arrow">&rarr;</span><span class="word loop">LEVEL<b>L</b><i>LOOP</i></span>
+      </div>
+      <p class="demo-caption">PLANET ends on T, so TIGER follows — and LEVEL starts and ends on L, closing the loop.</p>
       <h3>How to play</h3>
       <ol>
         <li>Type any word to open the chain.</li>
         <li>Every next word must start with the <b>last letter</b> of the word before it.</li>
         <li>You have <b>90 seconds</b>. Answer within 8 seconds to grow your <b>combo</b> — it multiplies every score.</li>
-        <li>Words holding the <b>bonus letter</b> score double. Longer words score more.</li>
+        <li>Rare letters pay more. Words holding the <b>bonus letter</b> score double.</li>
       </ol>
-      <h3>The twist</h3>
-      <p>Your chain is a loop: the last letter is both the end of one word and the start of the next.
+      <h3>The twist: close the LOOP</h3>
+      <p>Play a word that starts <b>and</b> ends on the same letter — <b>LEVEL</b>, <b>RADAR</b>, <b>KAYAK</b> —
+         and you close the loop: <b>+50 points and +5 seconds</b>. Every 5th word in a row is a streak worth +25.
          A long word buys you an easy letter; a short word can trap you. Spend your one
          <b>SWAP</b> wisely when the loop corners you.</p>
       <h3>Controls</h3>
@@ -80,6 +87,8 @@
         <div><label>WORDS CHAINED</label><strong id="finalwords">0</strong></div>
         <div><label>LONGEST WORD</label><strong id="finallongest">—</strong></div>
         <div><label>BEST COMBO</label><strong id="finalcombo">x1.0</strong></div>
+        <div><label>LOOPS CLOSED</label><strong id="finalloops">0</strong></div>
+        <div><label>STREAK BONUSES</label><strong id="finalstreaks">0</strong></div>
       </div>
       <p id="verdict" class="verdict"></p>
       <button id="againbtn" type="button">PLAY AGAIN &#9654;</button>

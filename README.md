@@ -19,8 +19,9 @@ Then open http://localhost:8080 — no install, no network, no account. Or serve
 1. Type any word to open the chain.
 2. Every next word must start with the **last letter** of the word before it.
 3. You have **90 seconds**. Answer within 8 seconds to grow your **combo** — it multiplies every score (up to x3).
-4. Words holding the **bonus letter** score double. Longer words score more.
-5. Stuck? **HINT** (−15 points) suggests a valid word; **SWAP** (once per game) changes the required letter.
+4. Rare letters pay more (Scrabble-style letter values), and words holding the **bonus letter** score double. Longer words score more.
+5. **Close the LOOP**: a word that starts *and* ends on the same letter (LEVEL, RADAR, KAYAK) pays **+50 points and +5 seconds**. Every 5th word in a row is a streak worth **+25**.
+6. Stuck? **HINT** (−15 points) suggests a valid word; **SWAP** (once per game) changes the required letter. The board always shows how many dictionary words can follow the required letter, so you can see a trap coming.
 
 ## The twist
 
@@ -29,8 +30,8 @@ Your chain is a loop: the last letter is both the end of one word and the start 
 ## Files
 
 - `game/index.html` — the page; `game/style.css` — the board.
-- `game/src/words.js` — a built-in dictionary of 2,000+ common English words.
-- `game/src/state.js` — rules, scoring, combo, hint, swap, clock.
+- `game/src/words.js` — a built-in dictionary of 2,200+ common English words.
+- `game/src/state.js` — rules, letter-value scoring, LOOP and streak bonuses, combo, hint, swap, clock.
 - `game/src/ui.js` — rendering (title, play, game over share one path).
 - `game/src/main.js` — wiring, clock loop, and `?shot=start|play|end` screenshot scenes.
 - `main.ts` — hands `game/` + `screenshots/` in and writes `dossier.json`.

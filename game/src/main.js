@@ -91,8 +91,8 @@ el.input.addEventListener('input', () => {
 
 // ---- Screenshot scenes: the same rules, played forward from a fixed seed. ----
 
-const PLAY_CHAIN = ['planet', 'tiger', 'rose', 'eagle', 'earth', 'house', 'elephant', 'tree', 'egg', 'goat'];
-const END_EXTRA = ['train', 'nest', 'table', 'elbow', 'water', 'river', 'rock', 'kite', 'enter', 'rain', 'nose', 'eat', 'tea', 'apple'];
+const PLAY_CHAIN = ['planet', 'tiger', 'rose', 'eagle', 'earth', 'house', 'elephant', 'tree', 'egg', 'goat', 'tool', 'level'];
+const END_EXTRA = ['lion', 'nest', 'table', 'elbow', 'water', 'river', 'rock', 'kite', 'enter', 'rain', 'nose', 'eat', 'tulip', 'poppy', 'yard', 'deed'];
 
 /** Play `words` through the real rules at 3-second intervals (combo stays hot). */
 function playScripted(words, game, startMs) {

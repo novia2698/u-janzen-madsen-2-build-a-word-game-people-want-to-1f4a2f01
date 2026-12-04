@@ -1,13 +1,42 @@
-// Wordloop rules: chain words by last letter against a 90-second clock.
-// Scoring: a word earns length x 10, times the combo multiplier, doubled when
-// it holds the round's bonus letter. Answering within 8 seconds of the last
-// word keeps the combo growing; waiting longer resets it to x1.0.
-import { isWord, randomStartWord, randomWordStartingWith } from './words.js';
+// Wordloop rules, round 2: chain words by last letter against a 90-second
+// clock. Scoring now rewards the letters, not just the length: every letter
+// carries a Scrabble-style value, so a word that spends rare letters pays
+// more than a plain one. Two twists make the loop a game of decisions:
+// a LOOP word — one that starts and ends on the same letter, like LEVEL or
+// RADAR — closes the loop for +50 points and +5 seconds on the clock, and
+// every 5th word in a row is a streak milestone worth +25. Answering within
+// 8 seconds of the last word keeps the combo growing; waiting longer resets
+// it to x1.0.
+import { isWord, randomStartWord, randomWordStartingWith, wordsStartingWith } from './words.js';
 
 export const GAME_SECONDS = 90;
 export const COMBO_WINDOW_MS = 8000;
 export const HINT_COST = 15;
 export const BONUS_LETTERS = 'aeiourstnl';
+export const LOOP_BONUS = 50;
+export const LOOP_TIME_BONUS_MS = 5000;
+export const STREAK_EVERY = 5;
+export const STREAK_BONUS = 25;
+
+/** Scrabble-style value of one letter: rare letters pay for the risk of ending on them. */
+export const LETTER_VALUES = {
+  a: 1, e: 1, i: 1, o: 1, u: 1, l: 1, n: 1, s: 1, t: 1, r: 1,
+  d: 2, g: 2,
+  b: 3, c: 3, m: 3, p: 3,
+  f: 4, h: 4, v: 4, w: 4, y: 4,
+  k: 5,
+  j: 8, x: 8,
+  q: 10, z: 10,
+};
+
+export function letterValue(letter) {
+  return LETTER_VALUES[letter] ?? 1;
+}
+
+/** A word that starts and ends on the same letter closes the loop. */
+export function isLoopWord(word) {
+  return word.length >= 3 && word[0] === word[word.length - 1];
+}
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -37,6 +66,10 @@ export function createGame(random) {
     hintsUsed: 0,
     longest: '',
     lastGain: 0,
+    loopsClosed: 0,
+    streaksHit: 0,
+    lastLoop: false,
+    lastStreak: false,
     over: false,
   };
 }
@@ -47,9 +80,11 @@ export function comboMultiplier(game) {
 
 /** Points a word earns right now, before it is chained. */
 export function scoreFor(game, word) {
-  let points = word.length * 10;
+  const letterPoints = [...word].reduce((sum, letter) => sum + letterValue(letter), 0);
+  let points = word.length * 10 + letterPoints;
   points = Math.round(points * comboMultiplier(game));
   if (word.includes(game.bonus)) points *= 2;
+  if (isLoopWord(word)) points += LOOP_BONUS;
   return points;
 }
 
@@ -57,31 +92,38 @@ function lastLetter(word) {
   return word[word.length - 1];
 }
 
+/** How many unused dictionary words could follow the required letter. */
+export function countAvailable(game) {
+  if (game.required === null) return null;
+  return wordsStartingWith(game.required).filter((word) => !game.used.has(word)).length;
+}
+
 /**
- * Try to chain `raw`. Returns { ok, message, kind, points }.
+ * Try to chain `raw`. Returns { ok, message, kind, points, loop, streak }.
  * kind is 'good' | 'bad' | 'info' for the feedback line.
  */
 export function submitWord(game, raw, nowMs) {
   const word = raw.trim().toLowerCase();
   if (game.over || game.screen !== 'play') {
-    return { ok: false, message: 'Press START first — the loop is not running yet.', kind: 'info', points: 0 };
+    return { ok: false, message: 'Press START first — the loop is not running yet.', kind: 'info', points: 0, loop: false, streak: false };
   }
   if (word.length < 3) {
-    return { ok: false, message: 'Too short — words need at least 3 letters.', kind: 'bad', points: 0 };
+    return { ok: false, message: 'Too short — words need at least 3 letters.', kind: 'bad', points: 0, loop: false, streak: false };
   }
   if (!isWord(word)) {
-    return { ok: false, message: `"${word.toUpperCase()}" is not in the dictionary. Try another.`, kind: 'bad', points: 0 };
+    return { ok: false, message: `"${word.toUpperCase()}" is not in the dictionary. Try another.`, kind: 'bad', points: 0, loop: false, streak: false };
   }
   if (game.used.has(word)) {
-    return { ok: false, message: `"${word.toUpperCase()}" is already in your chain.`, kind: 'bad', points: 0 };
+    return { ok: false, message: `"${word.toUpperCase()}" is already in your chain.`, kind: 'bad', points: 0, loop: false, streak: false };
   }
   if (game.required !== null && word[0] !== game.required) {
-    return { ok: false, message: `Must start with "${game.required.toUpperCase()}" — the last letter of "${game.chain[game.chain.length - 1].toUpperCase()}".`, kind: 'bad', points: 0 };
+    return { ok: false, message: `Must start with "${game.required.toUpperCase()}" — the last letter of "${game.chain[game.chain.length - 1].toUpperCase()}".`, kind: 'bad', points: 0, loop: false, streak: false };
   }
   const quick = game.lastAnswerAt !== null && nowMs - game.lastAnswerAt <= COMBO_WINDOW_MS;
   game.combo = quick || game.chain.length === 0 ? game.combo + 1 : 1;
   game.bestCombo = Math.max(game.bestCombo, game.combo);
   const points = scoreFor(game, word);
+  const loop = isLoopWord(word);
   game.score += points;
   game.lastGain = points;
   game.chain.push(word);
@@ -89,11 +131,25 @@ export function submitWord(game, raw, nowMs) {
   if (word.length > game.longest.length) game.longest = word;
   game.required = lastLetter(word);
   game.lastAnswerAt = nowMs;
+  let streak = false;
+  if (game.chain.length % STREAK_EVERY === 0) {
+    game.score += STREAK_BONUS;
+    game.streaksHit += 1;
+    streak = true;
+  }
+  if (loop) {
+    game.loopsClosed += 1;
+    game.timeLeftMs = Math.min(GAME_SECONDS * 1000, game.timeLeftMs + LOOP_TIME_BONUS_MS);
+  }
+  game.lastLoop = loop;
+  game.lastStreak = streak;
   const bonusHit = word.includes(game.bonus);
-  const message = bonusHit
-    ? `+${points} — "${word.toUpperCase()}" holds the bonus letter "${game.bonus.toUpperCase()}", doubled! Next: "${game.required.toUpperCase()}".`
-    : `+${points} — "${word.toUpperCase()}" chained. Next word starts with "${game.required.toUpperCase()}".`;
-  return { ok: true, message, kind: 'good', points };
+  const parts = [`+${points} — "${word.toUpperCase()}" chained.`];
+  if (bonusHit) parts.push(`It holds the bonus letter "${game.bonus.toUpperCase()}", doubled!`);
+  if (loop) parts.push(`LOOP! It starts and ends on "${word[0].toUpperCase()}" — +${LOOP_BONUS} points, +5 seconds.`);
+  if (streak) parts.push(`${game.chain.length}-word streak — +${STREAK_BONUS} bonus.`);
+  parts.push(`Next word starts with "${game.required.toUpperCase()}".`);
+  return { ok: true, message: parts.join(' '), kind: 'good', points, loop, streak };
 }
 
 /** Spend 15 points for a valid next word. Returns the hint or a reason why none. */
@@ -139,10 +195,10 @@ export function openingWord(random) {
 
 /** One-line verdict for the game-over card, by final score. */
 export function verdictFor(game) {
-  if (game.score >= 1500) return 'A blazing loop — you bent the dictionary to your will.';
-  if (game.score >= 900) return 'A strong chain — the loop barely kept up with you.';
-  if (game.score >= 450) return 'A solid loop. Faster answers would have fed the combo.';
-  if (game.chain.length > 0) return 'The loop closed early. Long words and quick answers pay best.';
+  if (game.score >= 2500) return 'A blazing loop — you bent the dictionary to your will.';
+  if (game.score >= 1500) return 'A strong chain — the loop barely kept up with you.';
+  if (game.score >= 700) return 'A solid loop. Faster answers would have fed the combo.';
+  if (game.chain.length > 0) return 'The loop closed early. Long words, rare letters and LOOP words pay best.';
   return 'No chain at all — press PLAY AGAIN and open with any word you like.';
 }
 

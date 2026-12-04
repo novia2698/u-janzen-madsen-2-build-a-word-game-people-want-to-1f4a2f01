@@ -14,19 +14,27 @@ make.fun's "Build a Word Game People Want to Play" bounty.
   in and writes `dossier.json`, and three screenshot scenes in `screenshots/`
   (title, mid-game, game over) listed in `shots.json`.
 
-## The game
+## The game (round 2)
 Wordloop: chain words by last letter against a 90-second clock. Every word you
 play must start with the last letter of the word before it, so each choice is
 also choosing your next problem — end on a friendly letter and the chain flows,
 end on Q or Z and you pay for it.
-- Scoring: word length x 10, times a combo multiplier (answer within 8 seconds
-  to grow the combo, up to x3), doubled when the word holds the round's bonus
-  letter. Longer words score more.
+- Scoring: word length x 10 plus Scrabble-style letter values (rare letters pay
+  more), times a combo multiplier (answer within 8 seconds to grow the combo, up
+  to x3), doubled when the word holds the round's bonus letter. Longer words
+  score more.
+- The twist: close the LOOP. A word that starts and ends on the same letter
+  (LEVEL, RADAR, KAYAK) pays +50 points and +5 seconds on the clock, and every
+  5th word in a row is a streak worth +25. The board always shows how many
+  dictionary words can follow the required letter, so a player can see a trap
+  coming.
 - HINT (-15 points) suggests a valid next word; SWAP (once per game) changes the
   required letter. Best score kept in the browser (localStorage).
-- A built-in dictionary of 2,000+ common English words (3+ letters, no proper
+- A built-in dictionary of 2,200+ common English words (3+ letters, no proper
   nouns), seeded RNG so a run replays, and `?shot=start|play|end&seed=1` scenes
-  that stage the three screenshots from the same rules a player meets.
+  that stage the three screenshots from the same rules a player meets — the
+  title card shows the loop as a worked example, the mid-game shot chains
+  through a LOOP word, the end shot shows loops closed and streak bonuses.
 - No install, no network, no account: serve `game/` statically and open index.html.
 
 ## Build rules
